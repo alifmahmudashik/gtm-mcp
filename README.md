@@ -190,7 +190,7 @@ On Team and Enterprise plans, an owner may need to add the connector under **Org
 ## Local development
 1. `npm install`
 2. Copy `.env.example` to `.env` and fill it in. Set `BASE_URL=http://localhost:3000` and add `http://localhost:3000/api/oauth/google/callback` as an extra redirect URI on the Google OAuth client.
-3. `node --env-file=.env node_modules/tsx/dist/cli.mjs src/dev.ts` serves on :3000 with the `.env` loaded (`npm run dev` alone does not read `.env`; it expects the variables to already be in your shell).
+3. `npx tsx --env-file=.env src/dev.ts` serves on :3000 with the `.env` loaded (`npm run dev` alone does not read `.env`; it expects the variables to already be in your shell).
 
 Other scripts: `npm run typecheck` type-checks; `npm run smoke` runs an in-process test with the GTM API and Supabase stubbed.
 
