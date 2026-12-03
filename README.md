@@ -168,6 +168,20 @@ To remove the warning screen and the 100-user cap, submit the app for verificati
 6. You're sent back to Claude and the connector shows as connected.
 7. Test it by asking Claude: *"Use gtm_auth_status to check the connection, then list my GTM accounts."*
 
+### Connecting more than one Google account
+
+Each connector in Claude signs in with one Google account. To use another one at the same time, add the server again with an `account` label in the URL (Claude won't accept the same URL twice):
+
+```
+https://YOUR-DOMAIN/mcp              -> e.g. "GTM - Main"
+https://YOUR-DOMAIN/mcp?account=2    -> e.g. "GTM - Client X"
+https://YOUR-DOMAIN/mcp?account=3    -> ...
+```
+
+The label can be any short value made of letters, digits, `-` or `_` (for example `?account=clientx`). Click **Connect** on the new connector and pick the other Google account in Google's account chooser. Each connector keeps its own sign-in, so you can switch accounts by choosing which connector to use instead of disconnecting. Every Google email still has to pass `ALLOWED_EMAILS`. If two connectors are on at once, tell Claude which one to use (for example "use GTM - Client X").
+
+Before linking another account, check whether that GTM account can simply add your main Google email under **Admin > User Management**. Then a single connector reaches both.
+
 On Team and Enterprise plans, an owner may need to add the connector under **Organization settings > Connectors** first; each member then clicks **Connect** to sign in with their own Google account.
 
 ---

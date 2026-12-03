@@ -20,12 +20,17 @@ export function oauthRouter(): Router {
   r.use(express.json());
 
   // ---- Discovery ----
-  const protectedResource = (_req: express.Request, res: express.Response) =>
+  // The same server can be added to Claude several times as /mcp, /mcp?account=2, ... (Claude rejects
+  // duplicate URLs). Each copy is its own OAuth connection, so each can sign in with a different Google
+  // account. The slot itself is only a label: the bearer token decides which Google account is used.
+  const protectedResource = (req: express.Request, res: express.Response) => {
+    const slot = accountSlot(req.query.account);
     res.json({
-      resource: `${config.baseUrl}/mcp`,
+      resource: `${config.baseUrl}/mcp${slot ? `?account=${encodeURIComponent(slot)}` : ""}`,
       authorization_servers: [config.baseUrl],
       bearer_methods_supported: ["header"],
     });
+  };
   r.get("/.well-known/oauth-protected-resource", protectedResource);
   r.get("/.well-known/oauth-protected-resource/mcp", protectedResource);
 
@@ -94,7 +99,8 @@ export function oauthRouter(): Router {
       response_type: "code",
       scope: GOOGLE_SCOPES.join(" "),
       access_type: "offline",
-      prompt: "consent",
+      // select_account: always show Google's account picker, so a second connector can pick another account.
+      prompt: "select_account consent",
       state: id,
     }).toString();
     res.redirect(g.toString());
@@ -202,6 +208,11 @@ export function oauthRouter(): Router {
   });
 
   return r;
+}
+
+/** The ?account=... connector label, if it is a short safe string (letters, digits, - and _). */
+export function accountSlot(v: unknown): string | null {
+  return typeof v === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : null;
 }
 
 /** Resolve a bearer token to the user it was issued for. */

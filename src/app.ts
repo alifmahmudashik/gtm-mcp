@@ -3,7 +3,7 @@ import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import type { Request, Response, NextFunction } from "express";
 import { config } from "./config.js";
-import { oauthRouter, verifyBearer } from "./oauth.js";
+import { accountSlot, oauthRouter, verifyBearer } from "./oauth.js";
 import { registerTools } from "./tools.js";
 
 export function createServer(userId: string): McpServer {
@@ -17,7 +17,10 @@ async function requireAuth(req: Request, res: Response, next: NextFunction) {
   const m = /^Bearer (.+)$/i.exec(req.headers.authorization ?? "");
   const auth = m ? await verifyBearer(m[1]) : null;
   if (!auth) {
-    res.set("WWW-Authenticate", `Bearer resource_metadata="${config.baseUrl}/.well-known/oauth-protected-resource"`);
+    // Carry ?account=... through so each connector URL (/mcp, /mcp?account=2, ...) gets metadata naming itself.
+    const slot = accountSlot(req.query.account);
+    const qs = slot ? `?account=${encodeURIComponent(slot)}` : "";
+    res.set("WWW-Authenticate", `Bearer resource_metadata="${config.baseUrl}/.well-known/oauth-protected-resource/mcp${qs}"`);
     return res.status(401).json({ error: "unauthorized" });
   }
   (req as Request & { gtmUserId?: string }).gtmUserId = auth.userId;
